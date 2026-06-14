@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tatto Design</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #020c1a;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+            padding: 2rem;
+        }
+
+        canvas#bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 5, 15, 0.75) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .depth-line {
+            position: fixed;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 180, 255, 0.12), transparent);
+            z-index: 2;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            color: #e8f4ff;
+            text-shadow: 0 0 30px rgba(80, 200, 255, 0.4);
+            text-align: center;
+        }
+
+        .photo-card {
+            width: 100%;
+            border: 1px solid rgba(80, 200, 255, 0.12);
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(0, 20, 50, 0.45);
+            backdrop-filter: blur(12px);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            display: block;
+            opacity: 0.88;
+        }
+
+        .photo-card .info {
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .photo-card .caption {
+            font-size: 0.85rem;
+            color: rgba(160, 210, 240, 0.7);
+            font-weight: 300;
+            letter-spacing: 0.04em;
+        }
+
+        .download-btn {
+            padding: 10px 24px;
+            border: 1px solid rgba(80, 200, 255, 0.3);
+            border-radius: 999px;
+            background: rgba(0, 150, 255, 0.08);
+            color: rgba(160, 220, 255, 0.9);
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: all 0.35s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .download-btn:hover {
+            background: rgba(0, 150, 255, 0.2);
+            border-color: rgba(80, 200, 255, 0.6);
+            color: #c5eaff;
+            box-shadow: 0 0 20px rgba(0, 180, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .back-btn {
+            font-size: 0.8rem;
+            color: rgba(100, 180, 220, 0.5);
+            text-decoration: none;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: color 0.3s;
+            margin-top: 0.5rem;
+        }
+
+        .back-btn:hover {
+            color: rgba(160, 210, 240, 0.85);
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="bg"></canvas>
+    <div class="vignette"></div>
+    <div class="depth-line" style="bottom: 30%;"></div>
+    <div class="depth-line" style="bottom: 12%; opacity: 0.5;"></div>
+
+    <div class="container">
+        <h1>Your Tattoo Design 😗</h1>
+
+        <div class="photo-card">
+            <img src="images/manta-rays.png" alt="Manta Ray">
+            <div class="info">
+                <span class="caption">manta-rays.png</span>
+                <a class="download-btn" href="images/manta-rays.png" download="manta-rays.png">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
+                        <path d="M12 5v10M7 15l5 5 5-5" />
+                        <line x1="4" y1="22" x2="20" y2="22" />
+                    </svg>
+                    Download
+                </a>
+            </div>
+        </div>
+
+        <a class="back-btn" href="message.html">← Back to message</a>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('bg');
+        const ctx = canvas.getContext('2d');
+        let W, H;
+        function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const particles = [];
+        for (let i = 0; i < 60; i++) {
+            particles.push({ type: 'bubble', x: Math.random(), y: Math.random(), r: Math.random() * 2 + 0.5, speed: Math.random() * 0.0003 + 0.0001, drift: (Math.random() - 0.5) * 0.0002, alpha: Math.random() * 0.25 + 0.05 });
+        }
+        for (let i = 0; i < 80; i++) {
+            particles.push({ type: 'glow', x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.5, speed: Math.random() * 0.00015 + 0.00005, drift: (Math.random() - 0.5) * 0.0001, alpha: 0, targetAlpha: Math.random() * 0.5 + 0.1, phase: Math.random() * Math.PI * 2, freq: Math.random() * 0.0008 + 0.0003 });
+        }
+
+        let t = 0;
+        function draw() {
+            t++;
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, '#010912'); grad.addColorStop(0.35, '#021525');
+            grad.addColorStop(0.7, '#031e33'); grad.addColorStop(1, '#010c1a');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+            [[Math.sin(t * 0.004) * 0.15 + 0.25, Math.cos(t * 0.003) * 0.08 + 0.3, 0.35, '0,160,220', 0.04],
+            [Math.cos(t * 0.005) * 0.12 + 0.72, Math.sin(t * 0.004) * 0.06 + 0.25, 0.28, '0,100,200', 0.03]]
+                .forEach(([cx, cy, r, c, a]) => {
+                    const g = ctx.createRadialGradient(cx * W, cy * H, 0, cx * W, cy * H, W * r);
+                    g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, 'transparent');
+                    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+                });
+
+            for (const p of particles) {
+                p.y -= p.speed; p.x += p.drift;
+                if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); p.alpha = 0; }
+                if (p.type === 'bubble') {
+                    ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(180,230,255,${p.alpha})`; ctx.lineWidth = 0.5; ctx.stroke();
+                } else {
+                    const pulse = (Math.sin(t * p.freq + p.phase) + 1) / 2; p.alpha = pulse * p.targetAlpha;
+                    const g = ctx.createRadialGradient(p.x * W, p.y * H, 0, p.x * W, p.y * H, p.r * 6);
+                    g.addColorStop(0, `rgba(100,220,255,${p.alpha})`); g.addColorStop(0.4, `rgba(60,180,255,${p.alpha * 0.4})`); g.addColorStop(1, 'transparent');
+                    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r * 6, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+    <audio id="bgMusic" loop>
+        <source src="music/the-days-chrstal-notionre,ix.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+        music.volume = 0.4;
+
+        function tryPlay() {
+            music.play().catch(() => {
+                document.addEventListener('click', () => music.play(), { once: true });
+            });
+        }
+        tryPlay();
+    </script>
+</body>
+
+</html>

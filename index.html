@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            overflow: hidden;
+            height: 100vh;
+            background: #020c1a;
+            position: relative;
+        }
+
+        canvas#bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 5, 15, 0.7) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            z-index: 10;
+            width: 90%;
+            max-width: 560px;
+        }
+
+        .content h1 {
+            font-size: clamp(2.8rem, 8vw, 5rem);
+            font-weight: 300;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            letter-spacing: 0.0em;
+            color: #e8f4ff;
+            text-shadow:
+                0 0 40px rgba(80, 200, 255, 0.5),
+                0 0 80px rgba(0, 140, 255, 0.2);
+            margin-bottom: 1rem;
+        }
+
+        .content p {
+            font-size: 1rem;
+            color: rgba(160, 210, 240, 0.75);
+            line-height: 1.9;
+            letter-spacing: 0.03em;
+            font-weight: 300;
+            margin-bottom: 2.2rem;
+        }
+
+        #giftBtn {
+            padding: 14px 44px;
+            border: 1px solid rgba(80, 200, 255, 0.3);
+            border-radius: 999px;
+            background: rgba(0, 150, 255, 0.08);
+            color: rgba(236, 248, 255, 0.9);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 400;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        #giftBtn:hover {
+            background: rgba(0, 150, 255, 0.18);
+            border-color: rgba(80, 200, 255, 0.6);
+            color: #c5eaff;
+            box-shadow: 0 0 30px rgba(0, 180, 255, 0.2), inset 0 0 20px rgba(0, 150, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .manta-wrap {
+            position: absolute;
+            bottom: 18%;
+            left: -340px;
+            z-index: 5;
+            animation: swim 26s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+        }
+
+        .manta-wrap img {
+            width: 280px;
+            opacity: 0.55;
+            filter:
+                invert(1) sepia(1) saturate(2) hue-rotate(175deg) brightness(0.6) drop-shadow(0 0 18px rgba(0, 200, 255, 0.35));
+        }
+
+        @keyframes swim {
+            0% {
+                transform: translateX(0) translateY(0) scaleX(1);
+            }
+
+            48% {
+                transform: translateX(calc(100vw + 340px)) translateY(-30px) scaleX(1);
+            }
+
+            49% {
+                transform: translateX(calc(100vw + 340px)) translateY(-30px) scaleX(-1);
+                opacity: 0;
+            }
+
+            50% {
+                transform: translateX(calc(100vw + 340px)) translateY(-30px) scaleX(-1);
+                opacity: 0;
+            }
+
+            51% {
+                transform: translateX(calc(100vw + 340px)) translateY(-30px) scaleX(-1);
+                opacity: 0.55;
+            }
+
+            99% {
+                transform: translateX(0) translateY(0) scaleX(-1);
+            }
+
+            100% {
+                transform: translateX(0) translateY(0) scaleX(1);
+                opacity: 0.55;
+            }
+        }
+
+        .depth-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 180, 255, 0.12), transparent);
+            z-index: 2;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="bg"></canvas>
+    <div class="vignette"></div>
+
+    <div class="depth-line" style="bottom: 30%;"></div>
+    <div class="depth-line" style="bottom: 12%; opacity: 0.5;"></div>
+
+    <div class="content">
+        <h1>Happy Birthday, Any</h1>
+        <p>A little gift from me.<br>A promise is a promise. This is my gift to you.</p>
+        <button id="giftBtn">Open Your Gift</button>
+    </div>
+
+<!--     <div class="manta-wrap">
+        <img src="images/manta-rays.png" alt="Manta Ray">
+    </div> -->
+
+    <script>
+        const canvas = document.getElementById('bg');
+        const ctx = canvas.getContext('2d');
+        let W, H;
+
+        function resize() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const particles = [];
+
+        for (let i = 0; i < 70; i++) {
+            particles.push({
+                type: 'bubble',
+                x: Math.random(),
+                y: Math.random(),
+                r: Math.random() * 2.5 + 0.5,
+                speed: Math.random() * 0.0003 + 0.0001,
+                drift: (Math.random() - 0.5) * 0.0002,
+                alpha: Math.random() * 0.3 + 0.05,
+            });
+        }
+
+        for (let i = 0; i < 90; i++) {
+            particles.push({
+                type: 'glow',
+                x: Math.random(),
+                y: Math.random(),
+                r: Math.random() * 1.8 + 0.5,
+                speed: Math.random() * 0.00015 + 0.00005,
+                drift: (Math.random() - 0.5) * 0.0001,
+                alpha: 0,
+                targetAlpha: Math.random() * 0.55 + 0.1,
+                phase: Math.random() * Math.PI * 2,
+                freq: Math.random() * 0.0008 + 0.0003,
+            });
+        }
+
+        let t = 0;
+
+        function draw() {
+            t++;
+
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, '#010912');
+            grad.addColorStop(0.35, '#021525');
+            grad.addColorStop(0.7, '#031e33');
+            grad.addColorStop(1, '#010c1a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            const cx1 = Math.sin(t * 0.004) * 0.15 + 0.25;
+            const cy1 = Math.cos(t * 0.003) * 0.08 + 0.3;
+            const pool1 = ctx.createRadialGradient(cx1 * W, cy1 * H, 0, cx1 * W, cy1 * H, W * 0.35);
+            pool1.addColorStop(0, 'rgba(0,160,220,0.045)');
+            pool1.addColorStop(1, 'transparent');
+            ctx.fillStyle = pool1;
+            ctx.fillRect(0, 0, W, H);
+
+            const cx2 = Math.cos(t * 0.005) * 0.12 + 0.72;
+            const cy2 = Math.sin(t * 0.004) * 0.06 + 0.25;
+            const pool2 = ctx.createRadialGradient(cx2 * W, cy2 * H, 0, cx2 * W, cy2 * H, W * 0.28);
+            pool2.addColorStop(0, 'rgba(0,100,200,0.035)');
+            pool2.addColorStop(1, 'transparent');
+            ctx.fillStyle = pool2;
+            ctx.fillRect(0, 0, W, H);
+
+            for (const p of particles) {
+                if (p.type === 'bubble') {
+                    p.y -= p.speed;
+                    p.x += p.drift;
+                    if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+
+                    ctx.beginPath();
+                    ctx.arc(p.x * W, p.y * H, p.r, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(180,230,255,${p.alpha})`;
+                    ctx.lineWidth = 0.5;
+                    ctx.stroke();
+
+                } else {
+                    p.y -= p.speed;
+                    p.x += p.drift;
+                    if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); p.alpha = 0; }
+
+                    const pulse = (Math.sin(t * p.freq + p.phase) + 1) / 2;
+                    p.alpha = pulse * p.targetAlpha;
+
+                    const glow = ctx.createRadialGradient(p.x * W, p.y * H, 0, p.x * W, p.y * H, p.r * 6);
+                    glow.addColorStop(0, `rgba(100,220,255,${p.alpha})`);
+                    glow.addColorStop(0.4, `rgba(60,180,255,${p.alpha * 0.4})`);
+                    glow.addColorStop(1, 'transparent');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(p.x * W, p.y * H, p.r * 6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        document.getElementById('giftBtn').addEventListener('click', () => {
+            confetti({
+                particleCount: 220,
+                spread: 160,
+                origin: { y: 0.6 },
+                colors: ['#5eceff', '#2a8fff', '#ffffff', '#a0d8ff', '#0066cc']
+            });
+
+            setTimeout(() => {
+                window.location.href = 'message.html';
+            }, 2500);
+        });
+    </script>
+</body>
+
+</html>
